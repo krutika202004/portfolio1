@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krutika Kanade | Embedded & VLSI Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --bg: #081018;
+            --bg-soft: #11202d;
+            --text: #f5fbff;
+            --muted: #abc4d6;
+            --line: rgba(210, 238, 255, 0.24);
+            --card: rgba(10, 23, 33, 0.66);
+            --brand: #ff7f50;
+            --brand-2: #22d3ee;
+            --brand-3: #f7b32b;
+            --ok: #3ddc97;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Outfit", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(1300px 900px at 95% -20%, rgba(34, 211, 238, 0.16), transparent 58%),
+                radial-gradient(1200px 900px at -10% 10%, rgba(255, 127, 80, 0.14), transparent 62%),
+                linear-gradient(150deg, #060d13, #0d1d28 48%, #0b1722);
+            overflow-x: hidden;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 0.5px, transparent 0.5px);
+            background-size: 3px 3px;
+            opacity: 0.08;
+            z-index: -1;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 20;
+            padding: 1.2rem 4.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.8rem 4.5rem;
+            background: rgba(4, 16, 26, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(194, 234, 255, 0.16);
+        }
+
+        .logo {
+            font-family: "Sora", sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 0.04em;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .logo strong {
+            color: var(--brand);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.92rem;
+            position: relative;
+            opacity: 0.92;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--brand), var(--brand-2));
+            transition: 0.25s ease;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .resume-btn {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            background: rgba(34, 211, 238, 0.08);
+            padding: 0.6rem 1rem;
+            border-radius: 0.6rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .resume-btn:hover {
+            border-color: rgba(34, 211, 238, 0.8);
+            background: rgba(34, 211, 238, 0.16);
+            transform: translateY(-2px);
+        }
+
+        .menu-btn {
+            display: none;
+            color: var(--text);
+            font-size: 1.2rem;
+            background: transparent;
+            border: 0;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 7.5rem 4.5rem 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .title-row span {
+            font-family: "Sora", sans-serif;
+            color: var(--brand-2);
+            font-size: 0.95rem;
+        }
+
+        .title-row h2 {
+            font-size: clamp(1.6rem, 3vw, 2.7rem);
+            font-family: "Sora", sans-serif;
+        }
+
+        .line {
+            height: 1px;
+            flex: 1;
+            background: linear-gradient(90deg, var(--line), transparent);
+        }
+
+        .hero {
+            position: relative;
+        }
+
+        .owner-photo-float {
+            position: absolute;
+            top: 15%;
+            right: 8%;
+            width: clamp(140px, 18vw, 210px);
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            padding: 0.35rem;
+            background: linear-gradient(140deg, rgba(255, 127, 80, 0.9), rgba(34, 211, 238, 0.85));
+            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.35), 0 0 0 10px rgba(255, 127, 80, 0.06);
+            animation: photoFloat 4.5s ease-in-out infinite;
+            z-index: 3;
+        }
+
+        .owner-photo-shell {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+            background: radial-gradient(circle at 30% 20%, rgba(27, 55, 74, 0.95), rgba(7, 19, 28, 0.98));
+            border: 1px solid rgba(218, 244, 255, 0.35);
+        }
+
+        .owner-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 50%;
+            display: block;
+        }
+
+        .owner-photo-fallback {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-family: "Sora", sans-serif;
+            font-size: clamp(1.7rem, 3vw, 2.4rem);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #dff5ff;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            background: linear-gradient(160deg, rgba(255, 127, 80, 0.28), rgba(34, 211, 238, 0.2));
+        }
+
+        .owner-photo-fallback.show {
+            opacity: 1;
+        }
+
+        .owner-photo-tag {
+            position: absolute;
+            bottom: -0.45rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(6, 20, 30, 0.88);
+            border: 1px solid rgba(210, 238, 255, 0.28);
+            color: var(--brand-2);
+            border-radius: 999px;
+            padding: 0.28rem 0.65rem;
+            font-size: 0.68rem;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .hero h1 {
+            font-family: "Sora", sans-serif;
+            font-size: clamp(2.4rem, 6vw, 5.2rem);
+            line-height: 0.95;
+            letter-spacing: -0.02em;
+            max-width: 14ch;
+            animation: reveal 700ms ease both;
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            color: var(--brand);
+        }
+
+        .hero .kicker {
+            color: var(--brand-2);
+            font-family: "Sora", sans-serif;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            animation: reveal 650ms ease both;
+        }
+
+        .hero p {
+            margin-top: 1.1rem;
+            max-width: 64ch;
+            color: var(--muted);
+            line-height: 1.65;
+            font-size: 1.04rem;
+            animation: reveal 850ms ease both;
+        }
+
+        .hero-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            text-decoration: none;
+            border-radius: 0.7rem;
+            padding: 0.8rem 1.2rem;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn.primary {
+            background: linear-gradient(130deg, var(--brand), #ffae4f);
+            color: #101216;
+            box-shadow: 0 12px 24px rgba(255, 127, 80, 0.26);
+        }
+
+        .btn.ghost {
+            border-color: rgba(210, 238, 255, 0.38);
+            color: var(--text);
+            background: rgba(13, 28, 41, 0.5);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero-meta {
+            margin-top: 2.4rem;
+            display: grid;
+            gap: 0.8rem;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+
+        .meta-card {
+            border: 1px solid var(--line);
+            border-radius: 0.9rem;
+            padding: 0.95rem;
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: rise 700ms ease forwards;
+        }
+
+        .meta-card:nth-child(2) { animation-delay: 80ms; }
+        .meta-card:nth-child(3) { animation-delay: 140ms; }
+
+        .meta-card small {
+            color: var(--brand-2);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-size: 0.67rem;
+        }
+
+        .meta-card p {
+            margin-top: 0.42rem;
+            color: #dff4ff;
+            font-weight: 500;
+        }
+
+        .about-wrap {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .glass {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 1rem;
+            padding: 1.2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .about-wrap p {
+            color: var(--muted);
+            line-height: 1.72;
+            margin-bottom: 0.8rem;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+
+        .skill-tags span {
+            border: 1px solid rgba(247, 179, 43, 0.48);
+            color: #ffe5b0;
+            background: rgba(247, 179, 43, 0.08);
+            padding: 0.38rem 0.66rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+        }
+
+        .timeline li {
+            list-style: none;
+            padding: 0.9rem 0;
+            border-bottom: 1px dashed rgba(210, 238, 255, 0.2);
+        }
+
+        .timeline li:last-child {
+            border-bottom: 0;
+        }
+
+        .timeline h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline p {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .skill-card {
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 1px solid var(--line);
+            background: linear-gradient(145deg, rgba(12, 32, 45, 0.88), rgba(9, 21, 32, 0.88));
+            transition: 0.28s ease;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-7px) rotateX(4deg);
+            border-color: rgba(34, 211, 238, 0.48);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+        }
+
+        .skill-card i {
+            color: var(--brand-2);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .skill-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .skill-card ul {
+            padding-left: 1rem;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+
+        .project {
+            border-radius: 1rem;
+            background: var(--card);
+            border: 1px solid var(--line);
+            overflow: hidden;
+            transition: 0.26s ease;
+        }
+
+        .project:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 28px rgba(0, 0, 0, 0.24);
+        }
+
+        .project-top {
+            position: relative;
+            padding: 1rem;
+            background:
+                radial-gradient(420px 120px at 90% -10%, rgba(255, 127, 80, 0.35), transparent 62%),
+                radial-gradient(320px 120px at 10% 110%, rgba(34, 211, 238, 0.32), transparent 62%),
+                linear-gradient(120deg, rgba(13, 35, 50, 0.94), rgba(9, 22, 32, 0.94));
+            min-height: 200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.8rem;
+            overflow: hidden;
+        }
+
+        .project-top::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(4, 14, 22, 0.25), rgba(5, 17, 26, 0.78));
+            z-index: 1;
+        }
+
+        .project-cover {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .project-top h3,
+        .project-top .project-links {
+            position: relative;
+            z-index: 2;
+        }
+
+        .project h3 {
+            font-size: 1.1rem;
+            max-width: 18ch;
+        }
+
+        .project-links a {
+            color: var(--text);
+            margin-left: 0.6rem;
+            font-size: 1rem;
+        }
+
+        .project-body {
+            padding: 1rem;
+        }
+
+        .project-body p {
+            color: var(--muted);
+            line-height: 1.62;
+            margin-bottom: 0.9rem;
+            font-size: 0.95rem;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            list-style: none;
+        }
+
+        .pill-row li {
+            background: rgba(34, 211, 238, 0.14);
+            color: #c7f6ff;
+            padding: 0.28rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            border: 1px solid rgba(34, 211, 238, 0.25);
+        }
+
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .cert {
+            border: 1px solid var(--line);
+            border-radius: 0.95rem;
+            background: var(--card);
+            padding: 1rem;
+            transition: 0.25s ease;
+        }
+
+        .cert:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255, 127, 80, 0.5);
+        }
+
+        .cert h3 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .cert h3 a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .cert h3 a:hover {
+            color: var(--brand-2);
+        }
+
+        .cert p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+
+        .contact-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .contact-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .contact-list li {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            color: var(--muted);
+        }
+
+        .contact-list i {
+            color: var(--brand-2);
+            width: 20px;
+        }
+
+        form {
+            display: grid;
+            gap: 0.7rem;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid rgba(213, 240, 255, 0.18);
+            border-radius: 0.65rem;
+            padding: 0.75rem 0.85rem;
+            background: rgba(10, 24, 36, 0.7);
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--brand-2);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .status {
+            margin-top: 0.6rem;
+            color: var(--ok);
+            font-size: 0.88rem;
+            min-height: 1.2em;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.4rem;
+            border-top: 1px solid rgba(213, 240, 255, 0.18);
+            color: var(--muted);
+            font-size: 0.9rem;
+            background: rgba(6, 14, 20, 0.65);
+        }
+
+        .back-top {
+            position: fixed;
+            right: 1.2rem;
+            bottom: 1.2rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 0;
+            background: linear-gradient(140deg, var(--brand), var(--brand-3));
+            color: #081018;
+            font-size: 1rem;
+            box-shadow: 0 10px 18px rgba(255, 127, 80, 0.28);
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.25s ease;
+            cursor: pointer;
+            z-index: 25;
+        }
+
+        .back-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        [data-reveal] {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        [data-reveal].show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes reveal {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rise {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes photoFloat {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @media (max-width: 960px) {
+            nav,
+            nav.scrolled,
+            section {
+                padding-left: 1.4rem;
+                padding-right: 1.4rem;
+            }
+
+            .about-wrap,
+            .contact-wrap {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 64px;
+                right: -100%;
+                width: min(78vw, 320px);
+                height: calc(100vh - 64px);
+                background: rgba(6, 16, 25, 0.96);
+                border-left: 1px solid rgba(213, 240, 255, 0.2);
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.2rem;
+                transition: 0.25s ease;
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            section {
+                min-height: auto;
+                padding-top: 6.5rem;
+                padding-bottom: 3.2rem;
+            }
+
+            .owner-photo-float {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 1.2rem auto 0;
+                width: min(52vw, 180px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div class="grain"></div>
+
+    <nav id="navbar">
+        <a class="logo" href="#home">K<strong>K</strong></a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#certificates">Certificates</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a class="resume-btn" href="documents/krutika_Kanade_CV%20(1).pdf" download aria-label="Download Resume"><i class="fas fa-download"></i> Resume</a>
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+    </nav>
+
+    <section class="hero" id="home">
+        <p class="kicker">Portfolio 2026</p>
+        <h1>Krutika <em>Kanade</em><br>Embedded Systems & VLSI Engineer</h1>
+        <p>
+            I design practical hardware-software systems focused on reliability, efficiency, and real-world impact.
+            My work spans embedded firmware, digital design, IoT automation, and system-level problem solving.
+        </p>
+        <div class="owner-photo-float" data-reveal>
+            <div class="owner-photo-shell">
+                <img id="ownerPhoto" class="owner-photo-img" src="phots/Owner%20Photo.jpeg" alt="Owner reference photo">
+                <span id="ownerPhotoFallback" class="owner-photo-fallback">KK</span>
+            </div>
+            <span class="owner-photo-tag">Krutika Kanade</span>
+        </div>
+        <div class="hero-actions">
+            <a class="btn primary" href="#projects">See Projects</a>
+            <a class="btn ghost" href="#contact">Let's Connect</a>
+        </div>
+        <div class="hero-meta">
+            <article class="meta-card">
+                <small>Current Role</small>
+                <p>Embedded Engineer Intern</p>
+            </article>
+            <article class="meta-card">
+                <small>Education</small>
+                <p>B.E. ECE | BIET Davangere</p>
+            </article>
+            <article class="meta-card">
+                <small>Focus</small>
+                <p>Embedded + VLSI + IoT + Software</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="title-row" data-reveal>
+            <span>01</span>
+            <h2>About Me</h2>
+            <div class="line"></div>
+        </div>
+        <div class="about-wrap">
+            <article class="glass" data-reveal>
+                <p>
+                    I am Krutika Kanade, an Electronics and Communication Engineering student with a strong interest in embedded systems,
+                    digital logic design, and intelligent automation.
+                </p>
+                <p>
+                    I enjoy building robust solutions where software meets hardware, from low-level firmware and communication protocols
+                    to scalable real-time control behavior.
+                </p>
+                <div class="skill-tags">
+                    <span>Firmware Development</span>
+                    <span>VLSI Flow</span>
+                    <span>PCB-Aware Design</span>
+                    <span>IoT Automation</span>
+                    <span>System Optimization</span>
+                </div>
+            </article>
+            <article class="glass" data-reveal>
+                <ul class="timeline">
+                    <li>
+                        <h3>B.E. in ECE (2022 - 2026)</h3>
+                        <p>Bapuji Institute of Engineering and Technology, CGPA: 8.71</p>
+                    </li>
+                    <li>
+                        <h3>Embedded Engineer Intern</h3>
+                        <p>Dextirs - Firmware, protocols, and hardware integration testing.</p>
+                    </li>
+                    <li>
+                        <h3>Hands-on Interests</h3>
+                        <p>FPGA-based logic, smart sensing systems, and practical IoT deployments.</p>
+                    </li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section id="skills">
+        <div class="title-row" data-reveal>
+            <span>02</span>
+            <h2>Core Skills</h2>
+            <div class="line"></div>
+        </div>
+        <div class="skills-grid">
+            <article class="skill-card" data-reveal>
+                <i class="fas fa-microchip"></i>
+                <h3>Embedded Systems</h3>
+                <ul>
+                    <li>C, C++, Embedded C</li>
+                    <li>UART, SPI, I2C integration</li>
+                    <li>Sensor-driven control logic</li>
+                </ul>
+            </article>
+            <article class="skill-card" data-reveal>
+                <i class="fas fa-wave-square"></i>
+                <h3>VLSI & Digital Design</h3>
+                <ul>
+                    <li>RTL concepts and FSM design</li>
+                    <li>Timing and optimization basics</li>
+                    <li>Digital logic verification workflow</li>
+                </ul>
+            </article>
+            <article class="skill-card" data-reveal>
+                <i class="fas fa-satellite-dish"></i>
+                <h3>IoT Solutions</h3>
+                <ul>
+                    <li>ESP32 and Arduino-based systems</li>
+                    <li>Remote monitoring workflows</li>
+                    <li>Power-aware system behavior</li>
+                </ul>
+            </article>
+            <article class="skill-card" data-reveal>
+                <i class="fas fa-toolbox"></i>
+                <h3>Tools & Platform</h3>
+                <ul>
+                    <li>Linux, Git, MATLAB</li>
+                    <li>Xilinx and EDA Playground</li>
+                    <li>Debug-first engineering approach</li>
+                </ul>
+            </article>
+            <article class="skill-card" data-reveal>
+                <i class="fas fa-code"></i>
+                <h3>Programming Languages</h3>
+                <ul>
+                    <li>Java</li>
+                    <li>Python</li>
+                    <li>C</li>
+                    <li>C++</li>
+                    <li>DSA</li>
+                </ul>
+            </article>
+            <article class="skill-card" data-reveal>
+                <i class="fas fa-database"></i>
+                <h3>Database</h3>
+                <ul>
+                    <li>SQL</li>
+                    <li>MySQL</li>
+                    <li>Database basics</li>
+                    <li>Query handling</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section id="projects">
+        <div class="title-row" data-reveal>
+            <span>03</span>
+            <h2>Featured Projects</h2>
+            <div class="line"></div>
+        </div>
+        <div class="project-grid">
+            <article class="project" data-reveal>
+                <div class="project-top">
+                    <img class="project-cover" src="phots/Solar%20Multipurpose%20Agricultural%20Robot.png" alt="Solar Multipurpose Agricultural Robot project image">
+                    <h3>Solar Multipurpose Agricultural Robot</h3>
+                    <div class="project-links">
+                        <a href="https://github.com/krutika973/solar-based-multipurpose-agriculture-robot" target="_blank" rel="noopener" aria-label="GitHub Repository"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="project-body">
+                    <p>
+                        Built a smart agriculture assistant that combines solar power, sensor feedback, and automated motion for
+                        field-level assistance with reduced manual effort.
+                    </p>
+                    <ul class="pill-row">
+                        <li>Automation</li>
+                        <li>Embedded</li>
+                        <li>Power Management</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="project" data-reveal>
+                <div class="project-top">
+                    <img class="project-cover" src="phots/Smart%20Street%20Light%20Management.png" alt="Smart Street Light Management project image">
+                    <h3>Smart Street Light Management</h3>
+                    <div class="project-links">
+                        <a href="https://github.com/krutika973/Smart-Street-Light-Management-System" target="_blank" rel="noopener" aria-label="GitHub Repository"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="project-body">
+                    <p>
+                        Designed an adaptive street lighting solution with usage-based brightness control and centralized status
+                        visibility to improve energy utilization.
+                    </p>
+                    <ul class="pill-row">
+                        <li>IoT</li>
+                        <li>Sensors</li>
+                        <li>Energy Efficiency</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="project" data-reveal>
+                <div class="project-top">
+                    <img class="project-cover" src="phots/Smart%20Traffic%20Management%20using%20VLSI.png" alt="Smart Traffic Management using VLSI project image">
+                    <h3>Smart Traffic Management using VLSI</h3>
+                    <div class="project-links">
+                        <a href="https://github.com/krutika973/Dynamic-Traffic-Control-System-Using-VLSI" target="_blank" rel="noopener" aria-label="GitHub Repository"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="project-body">
+                    <p>
+                        Created digital control logic for traffic signal behavior with focus on throughput optimization and
+                        deterministic response in high-load conditions.
+                    </p>
+                    <ul class="pill-row">
+                        <li>VLSI</li>
+                        <li>FSM</li>
+                        <li>Digital Logic</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="project" data-reveal>
+                <div class="project-top">
+                    <img class="project-cover" src="phots/Password%20Based%20Door%20Lock%20System%20using%20Arduino.png" alt="Password Based Door Lock System using Arduino project image">
+                    <h3>Password Based Door Lock System using Arduino</h3>
+                    <div class="project-links">
+                        <a href="https://github.com/krutika973/Password-Based-Door-Lock-System-using-Arduino" target="_blank" rel="noopener" aria-label="GitHub Repository"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="project-body">
+                    <p>
+                        Built a secure access control system that verifies a password through Arduino and triggers door lock
+                        activation only after successful authentication.
+                    </p>
+                    <ul class="pill-row">
+                        <li>Arduino</li>
+                        <li>Security</li>
+                        <li>Embedded</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="project" data-reveal>
+                <div class="project-top">
+                    <img class="project-cover" src="phots/Automatic%20Washing%20Machine%20Controller.png" alt="Automatic Washing Machine Controller using Verilog project image">
+                    <h3>Automatic Washing Machine Controller using Verilog</h3>
+                    <div class="project-links">
+                        <a href="https://github.com/krutika973/Automatic-Washing-Machine-Controller-using-Verilog" target="_blank" rel="noopener" aria-label="GitHub Repository"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="project-body">
+                    <p>
+                        Designed and implemented a Verilog-based controller for an automatic washing machine using state-machine logic
+                        for timed wash, rinse, and spin cycles.
+                    </p>
+                    <ul class="pill-row">
+                        <li>Verilog</li>
+                        <li>FSM</li>
+                        <li>Digital Design</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="project" data-reveal>
+                <div class="project-top">
+                    <img class="project-cover" src="phots/Home-Security-System-using-Verilog-FSM-Based-.png" alt="Home Security System using Verilog FSM Based project image">
+                    <h3>Home Security System using Verilog (FSM Based)</h3>
+                    <div class="project-links">
+                        <a href="https://github.com/krutika973/Home-Security-System-using-Verilog-FSM-Based-" target="_blank" rel="noopener" aria-label="GitHub Repository"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="project-body">
+                    <p>
+                        Built a Verilog FSM-based home security controller to monitor access conditions and trigger secure alert
+                        responses based on defined system states.
+                    </p>
+                    <ul class="pill-row">
+                        <li>Verilog</li>
+                        <li>FSM</li>
+                        <li>Security</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="project" data-reveal>
+                <div class="project-top">
+                    <img class="project-cover" src="phots/Sensor-Based-Water-Level-Controller.png" alt="Sensor-Based Water Level Controller using Verilog project image">
+                    <h3>Sensor-Based Water Level Controller using Verilog</h3>
+                    <div class="project-links">
+                        <a href="https://github.com/krutika973/Sensor-Based-Water-Level-Controller-using-Verilog" target="_blank" rel="noopener" aria-label="GitHub Repository"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+                <div class="project-body">
+                    <p>
+                        Developed a Verilog-based water level control system that monitors sensor input and automatically activates pump
+                        control logic to maintain optimal water levels in industrial and residential applications.
+                    </p>
+                    <ul class="pill-row">
+                        <li>Verilog</li>
+                        <li>Sensors</li>
+                        <li>Control Logic</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section id="certificates">
+        <div class="title-row" data-reveal>
+            <span>04</span>
+            <h2>Certifications & Achievements</h2>
+            <div class="line"></div>
+        </div>
+        <div class="cert-grid">
+            <article class="cert" data-reveal>
+                <h3><a href="phots/papyrus.jpeg" target="_blank" rel="noopener">PAPYRUS-2024</a></h3>
+                <p>Certificate of participation for the paper presentation on a wearable acoustic sensor system for food intake recognition.</p>
+            </article>
+            <article class="cert" data-reveal>
+                <h3><a href="phots/smartindian%20hackthon.png" target="_blank" rel="noopener">Smart India Hackathon 2023</a></h3>
+                <p>Certificate of participation for the internal hackathon with team-based problem solving and project work.</p>
+            </article>
+            <article class="cert" data-reveal>
+                <h3><a href="phots/ai%20studenst%20build%20own%20genartive%20ai%20%20model.png" target="_blank" rel="noopener">NxtWave AI Workshop</a></h3>
+                <p>Certificate of completion for the hands-on AI for Students workshop on building a generative AI model.</p>
+            </article>
+            <article class="cert" data-reveal>
+                <h3><a href="phots/nptl.jpeg" target="_blank" rel="noopener">NPTEL Certificate</a></h3>
+                <p>Course completion certificate through NPTEL with focused technical learning and assessment.</p>
+            </article>
+            <article class="cert" data-reveal>
+                <h3><a href="phots/sql.jpeg" target="_blank" rel="noopener">SQL Certificate</a></h3>
+                <p>Certification in SQL covering database querying, schema concepts, and practical data handling tasks.</p>
+            </article>
+            <article class="cert" data-reveal>
+                <h3><a href="phots/vlsi%20course.jpeg" target="_blank" rel="noopener">VLSI Course Certificate</a></h3>
+                <p>Course certificate in VLSI topics with exposure to digital design concepts and implementation flow.</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="title-row" data-reveal>
+            <span>05</span>
+            <h2>Get In Touch</h2>
+            <div class="line"></div>
+        </div>
+        <div class="contact-wrap">
+            <article class="glass" data-reveal>
+                <p>
+                    I am open to internships, collaborative hardware projects, and technical conversations around embedded systems and VLSI.
+                </p>
+                <ul class="contact-list">
+                    <li><i class="fas fa-envelope"></i> kanadekrutika5@gmail.com</li>
+                    <li><i class="fas fa-phone"></i> +91 73494 88973</li>
+                    <li><i class="fas fa-location-dot"></i> Mundgod, Karnataka, India</li>
+                    <li><i class="fab fa-linkedin"></i> linkedin.com/in/krutika-kanade</li>
+                </ul>
+            </article>
+            <article class="glass" data-reveal>
+                <form id="contactForm">
+                    <input type="hidden" name="_captcha" value="false">
+                    <input type="text" name="name" placeholder="Your Name" required>
+                    <input type="email" name="email" placeholder="Your Email" required>
+                    <input type="text" name="subject" placeholder="Subject" required>
+                    <textarea name="message" placeholder="Write your message..." required></textarea>
+                    <button class="btn primary" type="submit">Send Message</button>
+                    <p class="status" id="statusText"></p>
+                </form>
+            </article>
+        </div>
+    </section>
+
+    <footer>
+        Designed and built for Krutika Kanade | 2026
+    </footer>
+
+    <button class="back-top" id="backTop" aria-label="Back to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const CONTACT_ENDPOINT = "https://formsubmit.co/ajax/kanadekrutika5@gmail.com";
+
+        const canvasContainer = document.getElementById("canvas-container");
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        canvasContainer.appendChild(renderer.domElement);
+
+        const particleCount = 1900;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 16;
+            positions[i + 1] = (Math.random() - 0.5) * 14;
+            positions[i + 2] = (Math.random() - 0.5) * 16;
+        }
+
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.03,
+            color: 0x22d3ee,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending
+        });
+
+        const mesh = new THREE.Points(geometry, material);
+        scene.add(mesh);
+
+        const orb = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(1.4, 1),
+            new THREE.MeshBasicMaterial({ color: 0xff7f50, wireframe: true, transparent: true, opacity: 0.55 })
+        );
+        orb.position.set(2.8, 1, -1.5);
+        scene.add(orb);
+
+        camera.position.z = 6;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            mesh.rotation.y += 0.0008;
+            mesh.rotation.x += 0.00035;
+            orb.rotation.x += 0.005;
+            orb.rotation.y += 0.004;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener("resize", () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const navbar = document.getElementById("navbar");
+        const backTop = document.getElementById("backTop");
+        const links = document.querySelectorAll(".nav-links a");
+        const sections = document.querySelectorAll("section");
+        const navLinks = document.getElementById("navLinks");
+        const menuBtn = document.getElementById("menuBtn");
+
+        menuBtn.addEventListener("click", () => {
+            navLinks.classList.toggle("active");
+        });
+
+        links.forEach((link) => {
+            link.addEventListener("click", () => {
+                navLinks.classList.remove("active");
+            });
+        });
+
+        window.addEventListener("scroll", () => {
+            if (window.scrollY > 30) {
+                navbar.classList.add("scrolled");
+            } else {
+                navbar.classList.remove("scrolled");
+            }
+
+            if (window.scrollY > 400) {
+                backTop.classList.add("show");
+            } else {
+                backTop.classList.remove("show");
+            }
+
+            let current = "";
+            sections.forEach((section) => {
+                const top = section.offsetTop - 220;
+                if (window.scrollY >= top) {
+                    current = section.id;
+                }
+            });
+
+            links.forEach((link) => {
+                link.classList.toggle("active", link.getAttribute("href") === "#" + current);
+            });
+        });
+
+        backTop.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        const revealEls = document.querySelectorAll("[data-reveal]");
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("show");
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealEls.forEach((el) => observer.observe(el));
+
+        const contactForm = document.getElementById("contactForm");
+        const statusText = document.getElementById("statusText");
+        const ownerPhoto = document.getElementById("ownerPhoto");
+        const ownerPhotoFallback = document.getElementById("ownerPhotoFallback");
+
+        if (ownerPhoto && ownerPhotoFallback) {
+            ownerPhoto.addEventListener("error", () => {
+                ownerPhoto.style.display = "none";
+                ownerPhotoFallback.classList.add("show");
+            });
+        }
+
+        contactForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            statusText.textContent = "Sending message...";
+
+            const formData = new FormData(contactForm);
+            const name = formData.get("name") || "Anonymous";
+            const email = formData.get("email") || "Not provided";
+            const subject = formData.get("subject") || "Portfolio contact form message";
+            const message = formData.get("message") || "";
+
+            const payload = {
+                _captcha: "false",
+                _subject: `New portfolio message from ${name}`,
+                name,
+                email,
+                subject,
+                message: `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}`
+            };
+
+            fetch(CONTACT_ENDPOINT, {
+                method: "POST",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            })
+                .then(async (response) => {
+                    const payload = await response.json().catch(() => ({}));
+
+                    if (!response.ok || payload.success === false) {
+                        throw new Error("Message failed to send.");
+                    }
+
+                    statusText.textContent = "Your response is received. We will get back to you soon.";
+                    contactForm.reset();
+
+                    setTimeout(() => {
+                        statusText.textContent = "";
+                    }, 4000);
+                })
+                .catch(() => {
+                    statusText.textContent = "Could not send message right now. Please try again later.";
+                });
+        });
+    </script>
+</body>
+</html>
